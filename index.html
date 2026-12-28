@@ -1,67 +1,48 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>My Portfolio</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="css/style.css" />
-  <link rel="shortcut icon" href="images/logo.jpg" type="image/x-icon" />
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>recon chen</title>
+  <meta name="description" content="recon chen, a math student at the university of waterloo looking for a summer 2027 software co-op.">
+  <meta name="theme-color" content="#151515">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="style.css">
+  <script src="attractor.js" defer></script>
 </head>
-
 <body>
-  <nav class="navbar">
-    <div class="container">
-      <div class="logo">
-        <a href="index.html">
-          <img src="images/logo2.png" width="55%" height="55%" alt="logo" />
-        </a>
-      </div>
+  <canvas id="attractor" aria-hidden="true"></canvas>
 
-      <div class="main-menu">
-        <ul>
-          <li>
-            <a href="index.html">Home</a>
-          </li>
-          <li>
-            <a href="aboutme.html">About Me</a>
-          </li>
-          <li>
-            <a href="projects.html">My Projects</a>
-          </li>
-          <li>
-            <a href="school.html">Tutorials</a>
-          </li>
-        </ul>
-      </div>
-    </div>
-  </nav>
-  <!--hero-->
-  <section class="hero">
-    <div class="container">
-      <div class="hero-content">
-        <h1 class="hero-heading text-xxl">
-          Recon <br> Chen
-        </h1>
-        <div class="wrapper">
-          <ul class="dynamic-txt">
-            <li><span>Programmer</span></li>
-            <li><span>Athlete</span></li>
-            <li><span>Gamer</span></li>
-            <li><span>Human</span></li>
-          </ul>
-        </div>
-        <div class="image">
-          <img src="images/me.JPG">
-        </div>
-      </div>
-    </div>
-  </section>
+  <main>
+    <h1>recon chen.</h1>
 
-  <script src="js/main.js"></script>
+    <p>i’m recon, a math student at <strong>uwaterloo</strong>. lately i’ve been building <a href="https://github.com/rec0nnn/WATcode">watcode</a>, a place to practise for waterloo cs courses.</p>
+    <p>before that, i built an object detection model for my robotics team.</p>
+    <p>i’m looking for a <strong class="nowrap">software co-op</strong> for summer 2027.</p>
+
+    <h2>projects</h2>
+    <ul class="projects">
+      <li id="markwise">
+        <h3><a href="https://chromewebstore.google.com/detail/markwise-for-crowdmark/ojkgbjffhgkdpgddmimhgbihnndkgido">markwise</a></h3>
+        <p>a chrome extension for students who use crowdmark.</p>
+      </li>
+      <li id="watcode">
+        <h3><a href="https://github.com/rec0nnn/WATcode">watcode</a></h3>
+        <p>leetcode, but for cs 135, 136, 240, 246 and 341.</p>
+      </li>
+      <li id="object-detection">
+        <h3>object detection</h3>
+        <p>a vision model for our frc robot.</p>
+      </li>
+    </ul>
+
+    <ul class="links" aria-label="links">
+      <li><a href="mailto:itsreconchen@gmail.com">email</a></li>
+      <li><a href="recon-chen-resume.pdf">resume</a></li>
+      <li><a href="https://github.com/rec0nnn">github</a></li>
+      <li><a href="https://www.linkedin.com/in/reconchen">linkedin</a></li>
+    </ul>
+  </main>
 </body>
-
 </html>
