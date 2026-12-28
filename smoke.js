@@ -308,11 +308,11 @@
     if (idle < LINGER + CLEAR) frame = requestAnimationFrame(step);
   }
 
-  function puff(px, py) {
+  function puff(px, py, size = 1) {
     if (!flow || gl.isContextLost()) return;
     const at = { x: px, y: py };
-    splat(smoke, at, at, [2, 2, 0.9], 0.003);
-    burst = { x: px, y: py, left: 0.25 }; // seconds of expanding air
+    splat(smoke, at, at, [2, 2, 0.9], 0.003 * size);
+    burst = { x: px, y: py, left: 0.25 * Math.sqrt(size) }; // seconds of expanding air
     if (still.matches) { // no movement: show only where the puff ends up
       for (let i = 0; i < 40; i++) { time += 0.05; move(0.05); }
       draw();
@@ -328,6 +328,7 @@
   };
   const letGo = () => { pointer.on = false; };
   addEventListener('keydown', wake);
+  addEventListener('puff', (e) => puff(e.detail.x, e.detail.y, 2.5)); // a big one, asked for by the page
   addEventListener('pointermove', follow, { passive: true });
   addEventListener('pointerdown', (e) => { pressed = { x: e.clientX, y: e.clientY }; follow(e); }, { passive: true });
   for (const type of ['pointerup', 'pointercancel']) addEventListener(type, (e) => { if (e.pointerType !== 'mouse') letGo(); });

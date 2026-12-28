@@ -37,7 +37,7 @@ body {
   isolation: isolate;
   min-height: 100vh;
   /* One pixel of the design. It shrinks in a small window so the page fits without scrolling. */
-  --u: clamp(0.64px, (89vh - 24px) / 678, 1px);
+  --u: clamp(0.64px, (89vh - 24px) / 758, 1px);
   /* Lighter than #DEDEDE so that it keeps 4.5:1 contrast over the brightest marks in the background. */
   --soft: #e6e6e6;
   color: #fff;
@@ -119,10 +119,102 @@ strong { font-weight: 700; }
 h2, h3, strong { letter-spacing: -0.02em; }
 
 h3 { font-size: inherit; font-weight: 600; }
-.projects li { margin-top: calc(14 * var(--u)); }
+.projects > li { width: fit-content; margin-top: calc(14 * var(--u)); }
 .projects p { color: var(--soft); }
 
 h3 a { text-decoration: underline dotted 2px; }
+
+/* More about a project. In a wide window it shows in the space on the right while the project's name is
+   pointed at or focused, and lingers for a moment so the pointer can reach it. In a smaller one, clicking
+   the name opens it over the page. */
+.about { max-width: none; border: 0; background: none; color: #fff; }
+@media (max-width: 1199.98px) {
+  .about {
+    border: 1px solid #333;
+    border-radius: 16px;
+    background: #1b1b1b;
+    width: min(560px, 100vw - 24px);
+    max-height: calc(100dvh - 24px);
+    margin: auto auto 12px;
+    padding: 14px;
+    overflow: hidden auto;
+    overscroll-behavior: contain;
+    font-size: 15px;
+  }
+  .about::backdrop { background: rgb(0 0 0 / 0.65); }
+  .about .top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; font-size: 18px; }
+  .about button { padding: 8px; margin-right: -8px; border: 0; background: none; color: var(--soft); font: inherit; font-size: 15px; text-decoration: underline; text-underline-offset: 5px; cursor: pointer; }
+}
+@media (min-width: 600px) and (max-width: 1199.98px) { .about { margin: auto; } }
+@media (min-width: 1200px) {
+  .about .top { display: none; }
+  .about {
+    max-height: none;
+    --edge: calc(var(--margin) + 710 * var(--u)); /* where the text on the left ends, and a gap */
+    display: block;
+    position: fixed;
+    inset: 0 var(--margin) 0 var(--edge);
+    width: min(600 * var(--u), 100vw - var(--margin) - var(--edge));
+    height: fit-content;
+    margin: auto auto auto clamp(0px, (100vw - var(--margin) - var(--edge) - 600 * var(--u)) / 2, 150px);
+    overflow: visible;
+    font-size: max(14px, 17 * var(--u));
+    visibility: hidden;
+    opacity: 0;
+    transition: opacity 0.2s, visibility 0s 0.2s;
+  }
+  .about.shown {
+    z-index: 1;
+    visibility: visible;
+    opacity: 1;
+    transition: opacity 0.2s, visibility 0s;
+  }
+}
+
+/* Three screenshots, held like a hand of cards. They start in a pile and are dealt when the panel opens. */
+.hand { position: relative; z-index: 1; container-type: inline-size; aspect-ratio: 1 / 0.61; }
+.hand img {
+  --n: -1;
+  position: absolute;
+  left: 30.5%;
+  top: 4%;
+  width: 39%;
+  height: auto;
+  border-radius: 2.4cqw;
+  box-shadow: 0 0 0 1px #0006, 0 1.5cqw 5cqw #000a;
+  filter: brightness(0.88);
+  transform: translate(calc(var(--n) * 27cqw), calc(var(--n) * var(--n) * 3cqw)) rotate(calc(var(--n) * 8deg));
+}
+.hand img:nth-child(2) { --n: 0; }
+.hand img:nth-child(3) { --n: 1; }
+@media (min-width: 1200px) {
+  .about:not(.shown) .hand img { transform: translateY(12cqw) rotate(-4deg); transition: transform 0s 0.2s; }
+  .about.shown .hand img {
+    transition: transform 0.6s calc(0.09s + 0.08s * var(--n)) cubic-bezier(0.2, 1.25, 0.4, 1), filter 0.2s;
+  }
+  /* Pointing at a card picks it up. */
+  .about.shown .hand img:hover {
+    z-index: 1;
+    filter: none;
+    transform: translate(calc(var(--n) * 25cqw), -1cqw) scale(1.16);
+    transition: transform 0.3s cubic-bezier(0.2, 0.9, 0.3, 1), filter 0.2s;
+  }
+  /* No box around the words: the smoke just clears behind them. */
+  .about .text { background: #151515; box-shadow: 0 0 26px 22px #151515; }
+}
+
+.about .text { margin: calc(14 * var(--u)) calc(8 * var(--u)) 0; }
+.about .text > p:first-child { font-size: 1.18em; font-weight: 600; line-height: 1.35; letter-spacing: -0.02em; }
+.about ul { margin-top: calc(12 * var(--u)); color: var(--soft); }
+.about li { margin-top: calc(6 * var(--u)); padding-left: 1.5em; background: 0 0.42em / 0.72em no-repeat; }
+.about li strong { color: #fff; }
+.about li:nth-child(1) { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpath fill='%23a3a3a3' d='M50 4C58 21 95 38 95 61C95 74 85 82 75 82C66 82 59 78 54.5 71C55 82 59 90 66 96H34C41 90 45 82 45.5 71C41 78 34 82 25 82C15 82 5 74 5 61C5 38 42 21 50 4Z'/%3E%3C/svg%3E"); }
+.about li:nth-child(2) { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpath fill='%23cf4a44' d='M50 93C22 69 4 51 4 31C4 16 15 6 28 6C38 6 46 12 50 21C54 12 62 6 72 6C85 6 96 16 96 31C96 51 78 69 50 93Z'/%3E%3C/svg%3E"); }
+.about li:nth-child(3) { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpath fill='%234f7fdc' d='M50 2L88 50L50 98L12 50Z'/%3E%3C/svg%3E"); }
+.about li:nth-child(4) { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpath fill='%233d9c5c' d='M50 4A22 22 0 0 1 67 40A22 22 0 1 1 55 67C56 80 60 89 67 96H33C40 89 44 80 45 67A22 22 0 1 1 33 40A22 22 0 0 1 50 4Z'/%3E%3C/svg%3E"); }
+.about .tech { margin-top: calc(12 * var(--u)); color: #a8a8a8; }
+.about .more { display: flex; gap: 24px; margin-top: calc(10 * var(--u)); padding-bottom: 6px; }
+@media (prefers-reduced-motion: reduce) { .about, .about .hand img { transition-duration: 0s !important; transition-delay: 0s !important; } }
 
 .links {
   display: flex;
@@ -163,9 +255,24 @@ a:hover, h3 a:hover, .logo:hover span { text-decoration-thickness: 3px; }
   border-radius: 2px;
 }
 
+/* Short windows: less space at the top leaves more for the text. */
+@media (min-width: 480px) and (max-height: 800px) {
+  body { --u: clamp(0.64px, (93vh - 24px) / 758, 1px); }
+  main { padding-top: 7vh; }
+}
+
 /* Phones: a little smaller, so it fits a normal phone screen without scrolling. */
 @media (max-width: 479px) {
-  body { --u: clamp(0.73px, (89vh - 24px) / 860, 0.95px); }
+  body { --u: clamp(0.73px, (89vh - 24px) / 940, 0.95px); }
   main { padding-top: 7vh; }
   h1 { font-size: clamp(46px, 15vw, 84px); }
+}
+
+/* The shortest ones, such as an iPhone with the browser's bars showing: tighter gaps. */
+@media (max-width: 479px) and (max-height: 720px) {
+  main { padding: 3.5vh 0 12px; }
+  p + p { margin-top: calc(11 * var(--u)); }
+  h2 { margin-top: calc(24 * var(--u)); }
+  .projects > li { margin-top: calc(11 * var(--u)); }
+  .links { margin-top: calc(26 * var(--u)); }
 }
