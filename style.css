@@ -192,15 +192,19 @@ h3 a { text-decoration: underline dotted 2px; }
   .about.shown .hand img {
     transition: transform 0.6s calc(0.09s + 0.08s * var(--n)) cubic-bezier(0.2, 1.25, 0.4, 1), filter 0.2s;
   }
-  /* Pointing at a card picks it up. */
-  .about.shown .hand img:hover {
-    z-index: 1;
-    filter: none;
-    transform: translate(calc(var(--n) * 25cqw), -1cqw) scale(1.16);
-    transition: transform 0.3s cubic-bezier(0.2, 0.9, 0.3, 1), filter 0.2s;
-  }
   /* No box around the words: the smoke just clears behind them. */
   .about .text { background: #151515; box-shadow: 0 0 26px 22px #151515; }
+}
+
+.hand img { cursor: zoom-in; }
+.hand img:not(.big):hover { filter: brightness(1); }
+.about .hand img.big {
+  z-index: 1;
+  cursor: zoom-out;
+  filter: brightness(0.94);
+  border-radius: calc(12px / var(--size));
+  transform: translate(var(--x), var(--y)) scale(var(--size));
+  transition: transform 0.32s cubic-bezier(0.2, 0.8, 0.2, 1), border-radius 0.32s, filter 0.2s;
 }
 
 .about .text { margin: calc(14 * var(--u)) calc(8 * var(--u)) 0; }

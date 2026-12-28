@@ -42,9 +42,9 @@
         <dialog class="about">
           <form class="top" method="dialog"><strong>markwise</strong><button>close</button></form>
           <div class="hand">
-            <img src="shots/markwise-1.webp" width="500" height="700" alt="" loading="lazy">
-            <img src="shots/markwise-2.webp" width="500" height="700" alt="" loading="lazy">
-            <img src="shots/markwise-3.webp" width="500" height="700" alt="" loading="lazy">
+            <img src="shots/markwise-1.webp" width="1000" height="1400" tabindex="0" role="button" alt="deadlines from every course in one list" loading="lazy">
+            <img src="shots/markwise-2.webp" width="1000" height="1400" tabindex="0" role="button" alt="course grades, weighted by the syllabus" loading="lazy">
+            <img src="shots/markwise-3.webp" width="1000" height="1400" tabindex="0" role="button" alt="a notebook of every question that lost marks" loading="lazy">
           </div>
           <div class="text">
             <p>puts deadlines, grades and feedback from crowdmark, a grading platform used at waterloo, in one side panel.</p>
@@ -65,9 +65,9 @@
         <dialog class="about">
           <form class="top" method="dialog"><strong>watcode</strong><button>close</button></form>
           <div class="hand">
-            <img src="shots/watcode-1.webp" width="500" height="700" alt="" loading="lazy">
-            <img src="shots/watcode-2.webp" width="500" height="700" alt="" loading="lazy">
-            <img src="shots/watcode-3.webp" width="500" height="700" alt="" loading="lazy">
+            <img src="shots/watcode-1.webp" width="1000" height="1400" tabindex="0" role="button" alt="a practice problem with examples" loading="lazy">
+            <img src="shots/watcode-2.webp" width="1000" height="1400" tabindex="0" role="button" alt="a c solution that passes all its tests" loading="lazy">
+            <img src="shots/watcode-3.webp" width="1000" height="1400" tabindex="0" role="button" alt="the list of cs 135 problems, with filters" loading="lazy">
           </div>
           <div class="text">
             <p>a full-stack practice site where waterloo students code in the browser and get graded instantly.</p>
@@ -99,11 +99,13 @@
     // It waits a little before closing or switching, so the pointer can cross other text on its way there.
     const projects = document.querySelector('.projects');
     const calm = matchMedia('(prefers-reduced-motion: reduce)');
-    let shown = null, wait = 0;
+    let shown = null, wait = 0, next = null; // next: what is about to happen
     const show = (about) => {
       clearTimeout(wait);
+      next = null;
       if (about === shown) return;
       shown?.classList.remove('shown');
+      shown?.dispatchEvent(new Event('close'));
       shown = about;
       if (!about || small.matches) return;
       about.classList.add('shown');
@@ -111,15 +113,47 @@
       const box = about.querySelector('.hand').getBoundingClientRect(); // smoke is pushed out from behind the cards
       dispatchEvent(new CustomEvent('puff', { detail: { x: box.x + box.width / 2, y: box.y + box.height * 0.45 } }));
     };
-    const later = (about, ms) => { clearTimeout(wait); wait = setTimeout(show, ms, about); };
+    const later = (about, ms) => { clearTimeout(wait); next = { about, ms }; wait = setTimeout(show, ms, about); };
+    // While the pointer heads right, towards the open panel, nothing closes or switches.
+    document.addEventListener('pointermove', (e) => { if (shown && next && e.movementX > 0) later(next.about, next.ms); }, { passive: true });
     for (const spot of document.querySelectorAll('.projects > li, main > p a[href*="markwise"]')) {
       const about = (spot.closest('li') || document.querySelector('#markwise')).querySelector('.about');
       spot.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') later(about, shown && shown !== about ? 220 : 60); });
       spot.addEventListener('pointerleave', () => later(null, 450));
       spot.addEventListener('focusin', (e) => { if (e.target.matches(':focus-visible')) show(about); });
-      spot.addEventListener('focusout', (e) => { if (!spot.contains(e.relatedTarget)) later(null, 100); });
+      spot.addEventListener('focusout', (e) => { if (!spot.contains(e.relatedTarget) && !spot.matches(':hover')) later(null, 100); });
     }
     addEventListener('keydown', (e) => { if (e.key === 'Escape') show(null); });
+
+    // Clicking a card shows it bigger. Clicking it again, or anywhere else, puts it back.
+    for (const about of projects.querySelectorAll('.about')) {
+      const hand = about.querySelector('.hand');
+      let big = null;
+      const enlarge = (card) => {
+        big?.classList.remove('big');
+        big = card;
+        if (!card) return;
+        const box = hand.getBoundingClientRect(), panel = about.getBoundingClientRect();
+        const width = card.offsetWidth, height = card.offsetHeight;
+        const top = small.matches ? box.top : 16, bottom = small.matches ? panel.bottom - 10 : innerHeight - 16;
+        const size = Math.min(400 / width, (box.width * 0.86) / width, (innerHeight * 0.66) / height, (bottom - top) / height);
+        const reach = (height * size) / 2;
+        const y = Math.max(top + reach, Math.min(bottom - reach, box.top + box.height * 0.6));
+        card.style.setProperty('--x', `${box.width / 2 - card.offsetLeft - width / 2}px`);
+        card.style.setProperty('--y', `${y - box.top - card.offsetTop - height / 2}px`);
+        card.style.setProperty('--size', size);
+        card.classList.add('big');
+      };
+      document.addEventListener('click', (e) => {
+        const card = e.target.closest?.('.hand img');
+        if (card && hand.contains(card) && card !== big) enlarge(card);
+        else if (big) enlarge(null);
+      });
+      hand.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); e.target.click(); }
+      });
+      about.addEventListener('close', () => enlarge(null));
+    }
 
     // Where there is no room beside the text, clicking a project opens the same panel over the page.
     for (const link of projects.querySelectorAll('h3 a')) {
