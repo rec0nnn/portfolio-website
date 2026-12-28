@@ -31,7 +31,7 @@ body {
 }
 
 /* Behind the text, filling the screen. It stays still while a phone scrolls. */
-#attractor {
+#smoke {
   position: fixed;
   inset: 0;
   z-index: -1;
