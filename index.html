@@ -10,39 +10,57 @@
   <link rel="preload" href="fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="style.css">
   <script src="smoke.js" defer></script>
+  <script src="name.js" defer></script>
 </head>
 <body>
   <canvas id="smoke" aria-hidden="true"></canvas>
 
   <main>
-    <h1>recon chen.</h1>
+    <h1><span>recon chen.</span><ruby lang="zh-Hans" aria-hidden="true">陈<rt>chén</rt>睿<rt>ruì</rt>钢<rt>gāng</rt><span>.</span></ruby></h1>
 
-    <p>i’m recon, a math student at <strong>uwaterloo</strong>. lately i’ve been building <a href="https://github.com/rec0nnn/WATcode">watcode</a>, a place to practise for waterloo cs courses.</p>
-    <p>before that, i built an object detection model for my robotics team.</p>
+    <p>i’m studying math at the <a class="logo" href="https://uwaterloo.ca/" target="_blank" rel="noopener"><img src="logos/uwaterloo.svg" alt=""><span>university of waterloo</span></a>. currently working on a <strong>live crypto market-making simulator</strong>.</p>
+    <p>before that, i built <a class="logo" href="https://chromewebstore.google.com/detail/markwise-for-crowdmark/ojkgbjffhgkdpgddmimhgbihnndkgido" target="_blank" rel="noopener"><img class="tile" src="logos/markwise.png" alt=""><span>markwise</span></a>, a chrome extension for students who use crowdmark.</p>
+    <p>in my free time, i work out, play basketball, and play poker.</p>
     <p>i’m looking for a <strong class="nowrap">software co-op</strong> for summer 2027.</p>
 
     <h2>projects</h2>
     <ul class="projects">
       <li id="markwise">
-        <h3><a href="https://chromewebstore.google.com/detail/markwise-for-crowdmark/ojkgbjffhgkdpgddmimhgbihnndkgido">markwise</a></h3>
+        <h3><a href="https://chromewebstore.google.com/detail/markwise-for-crowdmark/ojkgbjffhgkdpgddmimhgbihnndkgido" target="_blank" rel="noopener">markwise</a></h3>
         <p>a chrome extension for students who use crowdmark.</p>
       </li>
       <li id="watcode">
-        <h3><a href="https://github.com/rec0nnn/WATcode">watcode</a></h3>
+        <h3><a href="https://github.com/rec0nnn/WATcode" target="_blank" rel="noopener">watcode</a></h3>
         <p>leetcode, but for cs 135, 136, 240, 246 and 341.</p>
-      </li>
-      <li id="object-detection">
-        <h3>object detection</h3>
-        <p>a vision model for our frc robot.</p>
       </li>
     </ul>
 
     <ul class="links" aria-label="links">
-      <li><a href="mailto:itsreconchen@gmail.com">email</a></li>
-      <li><a href="recon-chen-resume.pdf">resume</a></li>
-      <li><a href="https://github.com/rec0nnn">github</a></li>
-      <li><a href="https://www.linkedin.com/in/reconchen">linkedin</a></li>
+      <li><a id="email" href="mailto:itsreconchen@gmail.com">email</a><span id="copied" class="unseen" role="status"></span></li>
+      <li><a href="recon-chen-resume.pdf" target="_blank" rel="noopener">resume</a></li>
+      <li><a href="https://github.com/rec0nnn" target="_blank" rel="noopener">github</a></li>
+      <li><a href="https://www.linkedin.com/in/reconchen" target="_blank" rel="noopener">linkedin</a></li>
     </ul>
   </main>
+
+  <script>
+    // Clicking "email" copies the address. If the browser does not allow that, it opens an email instead.
+    const email = document.getElementById('email');
+    const copied = document.getElementById('copied');
+    let timer;
+    email.addEventListener('click', async (e) => {
+      e.preventDefault();
+      try {
+        await navigator.clipboard.writeText(email.href.replace('mailto:', ''));
+      } catch {
+        location.href = email.href;
+        return;
+      }
+      email.classList.add('copied');
+      copied.textContent = 'email address copied'; // read out by screen readers
+      clearTimeout(timer);
+      timer = setTimeout(() => { email.classList.remove('copied'); copied.textContent = ''; }, 1600);
+    });
+  </script>
 </body>
 </html>

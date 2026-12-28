@@ -275,7 +275,7 @@
     pass('SETTLE', flow[1], { what: press[0], flow: flow[0] });
     flow.reverse();
     const fade = (rate) => Math.exp(-dt * rate);
-    pass('ADVECT', smoke[1], { what: smoke[0], flow: flow[0], dt, keep: [fade(0.24 + 0.5 * (1 - feed)), fade(0.36), fade(0.45)] });
+    pass('ADVECT', smoke[1], { what: smoke[0], flow: flow[0], dt, keep: [fade(0.24 + 0.5 * (1 - feed)), fade(1.1), fade(0.45)] });
     smoke.reverse();
     pass('ADVECT', flow[1], { what: flow[0], flow: flow[0], dt, keep: [fade(0.3), fade(0.3), 1] });
     flow.reverse();
