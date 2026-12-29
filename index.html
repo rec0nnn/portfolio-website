@@ -97,7 +97,7 @@
 
     // Pointing at a project, or moving to it with the keyboard, shows its panel in the space on the right.
     // It waits a little before closing or switching, so the pointer can cross other text on its way there.
-    // Clicking the project's name keeps the panel open until a click somewhere else.
+    // Clicking the project's name keeps the panel open until another click on it or somewhere else.
     const projects = document.querySelector('.projects');
     const calm = matchMedia('(prefers-reduced-motion: reduce)');
     let shown = null, wait = 0, next = null; // next: what is about to happen
@@ -172,6 +172,7 @@
       const about = name.closest('li').querySelector('.about');
       name.addEventListener('click', () => {
         if (small.matches) return about.showModal();
+        if (kept && shown === about) return show(null); // a second click closes it
         show(about);
         keep(true);
       });
