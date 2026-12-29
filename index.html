@@ -9,8 +9,8 @@
   <meta property="og:type" content="website">
   <meta property="og:title" content="recon chen">
   <meta property="og:description" content="math student at the university of waterloo, looking for a software co-op for summer 2027.">
-  <meta property="og:url" content="https://rec0nnn.github.io/portfolio-website/">
-  <meta property="og:image" content="https://rec0nnn.github.io/portfolio-website/preview.png">
+  <meta property="og:url" content="https://reconchen.ca/">
+  <meta property="og:image" content="https://reconchen.ca/preview.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta property="og:image:alt" content="recon chen, beside smoke made of small card suits">
@@ -37,7 +37,7 @@
     <h2>projects</h2>
     <ul class="projects">
       <li id="markwise">
-        <h3><a href="https://chromewebstore.google.com/detail/markwise-for-crowdmark/ojkgbjffhgkdpgddmimhgbihnndkgido" target="_blank" rel="noopener">markwise</a></h3>
+        <h3><button type="button">markwise</button></h3>
         <p>tracks deadlines, grades and mistakes on crowdmark.</p>
         <dialog class="about">
           <form class="top" method="dialog"><strong>markwise</strong><button>close</button></form>
@@ -60,7 +60,7 @@
         </dialog>
       </li>
       <li id="watcode">
-        <h3><a href="https://github.com/rec0nnn/WATcode" target="_blank" rel="noopener">watcode</a></h3>
+        <h3><button type="button">watcode</button></h3>
         <p>leetcode but for core waterloo cs courses.</p>
         <dialog class="about">
           <form class="top" method="dialog"><strong>watcode</strong><button>close</button></form>
@@ -97,13 +97,17 @@
 
     // Pointing at a project, or moving to it with the keyboard, shows its panel in the space on the right.
     // It waits a little before closing or switching, so the pointer can cross other text on its way there.
+    // Clicking the project's name keeps the panel open until a click somewhere else.
     const projects = document.querySelector('.projects');
     const calm = matchMedia('(prefers-reduced-motion: reduce)');
     let shown = null, wait = 0, next = null; // next: what is about to happen
+    let kept = false; // the open panel was clicked open
+    const keep = (yes) => { kept = yes; shown?.closest('li').classList.toggle('kept', yes); };
     const show = (about) => {
       clearTimeout(wait);
       next = null;
       if (about === shown) return;
+      keep(false);
       shown?.classList.remove('shown');
       shown?.dispatchEvent(new Event('close'));
       shown = about;
@@ -113,17 +117,25 @@
       const box = about.querySelector('.hand').getBoundingClientRect(); // smoke is pushed out from behind the cards
       dispatchEvent(new CustomEvent('puff', { detail: { x: box.x + box.width / 2, y: box.y + box.height * 0.45 } }));
     };
-    const later = (about, ms) => { clearTimeout(wait); next = { about, ms }; wait = setTimeout(show, ms, about); };
+    const later = (about, ms) => { if (kept) return; clearTimeout(wait); next = { about, ms }; wait = setTimeout(show, ms, about); };
     // While the pointer heads right, towards the open panel, nothing closes or switches.
     document.addEventListener('pointermove', (e) => { if (shown && next && e.movementX > 0) later(next.about, next.ms); }, { passive: true });
-    for (const spot of document.querySelectorAll('.projects > li, main > p a[href*="markwise"]')) {
-      const about = (spot.closest('li') || document.querySelector('#markwise')).querySelector('.about');
+    const spots = [...document.querySelectorAll('.projects > li, main > p a[href*="markwise"]')];
+    const aboutOf = (spot) => (spot.closest('li') || document.querySelector('#markwise')).querySelector('.about');
+    for (const spot of spots) {
+      const about = aboutOf(spot);
       spot.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') later(about, shown && shown !== about ? 220 : 60); });
       spot.addEventListener('pointerleave', () => later(null, 450));
       spot.addEventListener('focusin', (e) => { if (e.target.matches(':focus-visible')) show(about); });
-      spot.addEventListener('focusout', (e) => { if (!spot.contains(e.relatedTarget) && !spot.matches(':hover')) later(null, 100); });
+      spot.addEventListener('focusout', (e) => { if (shown === about && !next && !spot.contains(e.relatedTarget) && !spot.matches(':hover')) later(null, 100); });
     }
     addEventListener('keydown', (e) => { if (e.key === 'Escape') show(null); });
+    document.addEventListener('click', (e) => {
+      if (!kept || shown.closest('li').contains(e.target) || e.target.closest('h3 button')) return;
+      if (shown.querySelector('.big') || !getSelection().isCollapsed) return; // this click only shrinks a card, or ends a text selection
+      const over = spots.find((spot) => spot.matches(':hover'));
+      show(over ? aboutOf(over) : null);
+    });
 
     // Clicking a card shows it bigger. Clicking it again, or anywhere else, puts it back.
     for (const about of projects.querySelectorAll('.about')) {
@@ -155,19 +167,19 @@
       about.addEventListener('close', () => enlarge(null));
     }
 
-    // Where there is no room beside the text, clicking a project opens the same panel over the page.
-    for (const link of projects.querySelectorAll('h3 a')) {
-      const about = link.closest('li').querySelector('.about');
-      link.addEventListener('click', (e) => {
-        if (!small.matches || e.ctrlKey || e.metaKey || e.shiftKey) return;
-        e.preventDefault();
-        about.showModal();
+    // Clicking a project's name. Where there is no room beside the text, the same panel opens over the page.
+    for (const name of projects.querySelectorAll('h3 button')) {
+      const about = name.closest('li').querySelector('.about');
+      name.addEventListener('click', () => {
+        if (small.matches) return about.showModal();
+        show(about);
+        keep(true);
       });
       about.addEventListener('click', (e) => { // outside the panel
         const box = about.getBoundingClientRect();
         if (e.target === about && (e.clientY < box.top || e.clientY > box.bottom || e.clientX < box.left || e.clientX > box.right)) about.close();
       });
-      small.addEventListener('change', () => about.close());
+      small.addEventListener('change', () => { show(null); about.close(); });
     }
 
     // Clicking "email" copies the address. If the browser does not allow that, it opens an email instead.

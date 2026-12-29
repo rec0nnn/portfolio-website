@@ -335,7 +335,7 @@
   document.documentElement.addEventListener('pointerleave', letGo);
   document.addEventListener('click', (e) => {
     const dragged = pressed && Math.hypot(e.clientX - pressed.x, e.clientY - pressed.y) > 6;
-    if (!dragged && !e.target.closest('a') && getSelection().isCollapsed) puff(e.clientX, e.clientY);
+    if (!dragged && !e.target.closest('a, button') && getSelection().isCollapsed) puff(e.clientX, e.clientY);
   });
   still.addEventListener('change', () => { cancelAnimationFrame(frame); frame = 0; letGo(); wake(); });
   canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); cancelAnimationFrame(frame); frame = 0; flow = null; });

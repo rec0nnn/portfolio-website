@@ -118,15 +118,39 @@ strong { font-weight: 700; }
 .nowrap { white-space: nowrap; }
 h2, h3, strong { letter-spacing: -0.02em; }
 
+/* How to see more about a project. The empty text after the slash keeps it out of screen readers. */
+h2::after {
+  --hint: "hover for details";
+  content: var(--hint);
+  content: var(--hint) / "";
+  margin-left: 0.75em;
+  color: var(--soft);
+  font-size: 0.68em;
+  font-weight: 400;
+  letter-spacing: -0.005em;
+}
+@media (max-width: 1199.98px) { h2::after { --hint: "click for details"; } }
+@media (hover: none) { h2::after { --hint: "tap for details"; } }
+
 h3 { font-size: inherit; font-weight: 600; }
 .projects > li { width: fit-content; margin-top: calc(14 * var(--u)); }
 .projects p { color: var(--soft); }
 
-h3 a { text-decoration: underline dotted 2px; }
+h3 button {
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+  text-decoration: underline dotted 2px;
+  text-underline-offset: 5px;
+  cursor: pointer;
+}
+.kept h3 button { text-decoration-style: solid; }
 
 /* More about a project. In a wide window it shows in the space on the right while the project's name is
-   pointed at or focused, and lingers for a moment so the pointer can reach it. In a smaller one, clicking
-   the name opens it over the page. */
+   pointed at or focused, and lingers for a moment so the pointer can reach it. Clicking the name keeps it
+   there. In a smaller window, clicking the name opens it over the page. */
 .about { max-width: none; border: 0; background: none; color: #fff; }
 @media (max-width: 1199.98px) {
   .about {
@@ -239,7 +263,7 @@ a {
 .logo img { height: 0.76em; width: auto; margin-right: 0.26em; vertical-align: -0.03em; }
 .logo .tile { border-radius: 0.22em; box-shadow: 0 0 0 1px #5a5a5a; }
 
-a:hover, h3 a:hover, .logo:hover span { text-decoration-thickness: 3px; }
+a:hover, h3 button:hover, .logo:hover span { text-decoration-thickness: 3px; }
 
 /* After a click, "copied" covers "email" without moving the links beside it. */
 #email { position: relative; }
