@@ -3,7 +3,7 @@
 // build 陈, the same name, and the pieces of "recon" build 睿钢. Each one flies over, turns and changes shape.
 (() => {
   const LENGTH = 1.35; // seconds for the whole change when the page opens
-  const QUICK = 0.7; // seconds when someone points at the name or taps it
+  const QUICK = 0.7; // seconds when someone points at the name or clicks it
   const SPREAD = 0.3; // how much of that is spent on some pieces leaving before others
 
   const heading = document.querySelector('h1');
@@ -85,7 +85,7 @@
     nudge.stroke = baseline(heading.querySelector('ruby > span')) - 834;
   }
 
-  const want = { hover: false, tap: false, opening: false };
+  const want = { hover: false, kept: false, opening: false };
 
   function draw() {
     for (const { path, side, angle, from, to, turned, wait, lift } of pieces) {
@@ -112,7 +112,7 @@
   }
 
   function step(now) {
-    const goal = want.hover || want.tap || want.opening ? 1 : 0;
+    const goal = want.hover || want.kept || want.opening ? 1 : 0;
     const dt = last ? Math.min((now - last) / 1000, 0.1) : 1 / 60;
     last = now;
     const by = still.matches ? 1 : dt / length;
@@ -136,10 +136,13 @@
   heading.append(svg);
   heading.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') change({ hover: true }); });
   heading.addEventListener('pointerleave', () => change({ hover: false }));
-  // On a touch screen, a tap on the name changes it and a tap anywhere else changes it back.
-  document.addEventListener('pointerdown', (e) => {
-    if (e.pointerType !== 'mouse') change({ tap: heading.contains(e.target) && !want.tap });
+  // A click or tap on the name keeps it changed until the next one, which changes it back even while it is pointed at.
+  heading.addEventListener('click', () => {
+    if (!getSelection().isCollapsed) return; // the end of selecting text
+    if (want.kept) want.opening = false;
+    change(want.kept ? { kept: false, hover: false } : { kept: true });
   });
+  heading.addEventListener('mousedown', (e) => { if (e.detail > 1) e.preventDefault(); }); // two quick clicks don't select a word
 
   // Shows the Chinese name once, soon after the page is first seen.
   async function open() {

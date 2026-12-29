@@ -73,10 +73,11 @@ h1 {
   font-weight: 700;
   line-height: 1.1;
   letter-spacing: -0.045em;
-  cursor: default;
+  cursor: pointer;
 }
 
-/* Pointing at the name rearranges its letters into 陈睿钢, with the pinyin above. See name.js.
+/* Pointing at the name rearranges its letters into 陈睿钢, with the pinyin above, and clicking it keeps them
+   that way. See name.js.
    While they move, a drawing takes the place of the text. Nothing else on the page moves. */
 h1 ruby {
   position: absolute;
@@ -134,6 +135,9 @@ h2::after {
 
 h3 { font-size: inherit; font-weight: 600; }
 .projects > li { width: fit-content; margin-top: calc(14 * var(--u)); }
+/* Only the words and the panel react to the pointer, not the empty space beside the name. */
+.projects > li { pointer-events: none; }
+.projects h3 button, .projects > li > p, .about { pointer-events: auto; }
 .projects p { color: var(--soft); }
 
 h3 button {
